@@ -14,7 +14,7 @@ Globs (`include`, `exclude`, suppression `paths`, and `baseline`) are always **r
 | --- | --- |
 | `version` | Must be `1` in every file |
 | `rules` | Start from parent; nested entries **replace** the whole rule entry by id |
-| `rules.<id>: false` | Disables an inherited rule for that package (and deeper overlays) |
+| `rules.<id>: false` | Disables an inherited or pack-provided rule for that package (and deeper overlays) |
 | `include` | Nested replaces parent when non-empty; otherwise inherit |
 | `exclude` | Concatenate parent then nested (de-duplicated, order preserved) |
 | `languages` | Shallow merge; nested keys win |

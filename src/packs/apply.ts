@@ -7,6 +7,8 @@ import type { ApplyPacksResult } from "./types.js";
 /**
  * Expand `config.packs` into merged config fragments under the repo config.
  * Packs apply left-to-right; repository config overlays and wins conflicts.
+ * `disabledRules` (ids set to `false` in any repository config layer) remove
+ * matching pack rules before the overlay.
  */
 export async function applyConfiguredPacks(
   config: AxiomletConfig,
@@ -15,6 +17,7 @@ export async function applyConfiguredPacks(
     repositoryRoot: string;
     content?: FileContentProvider;
     allowPackageExtensions?: boolean;
+    disabledRules?: readonly string[];
   },
 ): Promise<ApplyPacksResult> {
   if (config.packs.length === 0) {
@@ -31,7 +34,7 @@ export async function applyConfiguredPacks(
     ...config,
     packs: [],
   };
-  const withRepo = mergeConfigs(merged, overlay);
+  const withRepo = mergeConfigs(merged, overlay, options.disabledRules ?? []);
   return {
     config: {
       ...withRepo,

@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Import resolution prefers a file in the importer's language. An extensionless `./db` import from TypeScript resolved to a sibling `db.go`, `db.h`, `db.js`, or `db.py` before `db.ts`, because candidates were tried in alphabetical order. A `./db.js` specifier from TypeScript now resolves to `db.ts` when both exist, matching the TypeScript compiler.
 - The pre-commit hooks in `.pre-commit-hooks.yaml` run the project's installed CLI (`language: system`, `npx --no-install axiomlet`). The previous `language: node` hooks installed this repository without its build output, so pre-commit reported `Executable axiomlet not found`. `docs/hooks.md` now leads with a `repo: local` hook that installs the pinned npm package.
+- `rules.<id>: false` in a repository or nested package config now turns off a rule that comes from a policy pack. Previously the pack rule stayed enabled.
 
 ## [1.0.1] - 2026-12-19
 

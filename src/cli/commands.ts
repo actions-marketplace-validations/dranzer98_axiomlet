@@ -399,6 +399,7 @@ async function evaluateRepository(
 
   let configPath: string;
   let config: AxiomletConfig;
+  let rootDisabledRules: string[];
   let rootOverride: RootConfigOverride | undefined;
   try {
     const loaded = await loadConfig({
@@ -413,6 +414,7 @@ async function evaluateRepository(
     });
     configPath = loaded.configPath;
     config = loaded.config;
+    rootDisabledRules = loaded.disabledRules;
     if (policySource.configPath !== undefined) {
       const fromSnapshot = explicitConfigUsesSnapshot(
         policySource.content,
@@ -478,12 +480,18 @@ async function evaluateRepository(
       content: policySource.content,
       allowPackageExtensions: args.flags.allowPackageExtensions,
     };
-    const rootPacks = await applyConfiguredPacks(config, packLoad);
+    const rootPacks = await applyConfiguredPacks(config, {
+      ...packLoad,
+      disabledRules: rootDisabledRules,
+    });
     config = rootPacks.config;
     packCount = rootPacks.packCount;
 
     for (const partition of partitions) {
-      const applied = await applyConfiguredPacks(partition.effective, packLoad);
+      const applied = await applyConfiguredPacks(partition.effective, {
+        ...packLoad,
+        disabledRules: partition.layers.flatMap((layer) => layer.disabledRules),
+      });
       partition.effective = applied.config;
       if (applied.packCount > packCount) {
         packCount = applied.packCount;

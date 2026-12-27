@@ -90,4 +90,6 @@ export interface LoadConfigResult {
   /** Absolute repository / project root used for discovery. */
   rootDir: string;
   config: AxiomletConfig;
+  /** Rule ids set to `false` in the loaded file. */
+  disabledRules: string[];
 }

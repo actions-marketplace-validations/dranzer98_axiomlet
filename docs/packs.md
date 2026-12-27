@@ -77,6 +77,8 @@ Nested `packs` inside a pack are **rejected** (compose packs from the repository
 
 Rule entries merge by id: a later entry replaces the whole earlier entry, including its `options`. To change only the severity of a pack rule, copy the pack's `options` into the repository entry.
 
+Set `rules.<id>: false` in the repository config to turn off a pack rule. In a nested package config, `false` turns the pack rule off for that package only.
+
 Failures (missing path, invalid YAML, bad schema, remote URL) produce a configuration error and exit code `2`.
 
 ## Example
