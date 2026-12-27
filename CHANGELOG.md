@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-26
+
 ### Added
 
 - `axiomlet init` scans the repository layout and writes a starter tailored to it. Detected test layouts (TypeScript and JavaScript `tests/`, `test/`, `__tests__/`, or colocated `*.test.*` / `*.spec.*`; Python `test_*.py` / `*_test.py`; Go `*_test.go`) become `required-tests` mappings with `mode: exists-and-changed`. Up/down SQL pairs, Rails `db/migrate`, and Prisma migrations become `required-migrations` mappings. `generated` folders become `protected-paths` warnings. Layer folders, Alembic, Django, and other migration folders go in as commented suggestions. The scan is offline, bounded, and skips dependency, build, and `.gitignore` folders. For an unrecognized layout, `init` writes the previous generic starter.
@@ -16,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The `axiomlet-pre-push` pre-commit hook, `integrations/git-hooks/pre-push`, and the husky example run `axiomlet check --pre-push` instead of a working-tree check, which was usually empty at push time. The Git hook script skips branch deletions and pushes that leave out the checked-out commit.
+- Documentation matches the CLI: policy pack overlay examples repeat rule options, reporting and baseline examples show real output, `--base` and `--staged` semantics are spelled out, and the GitHub Action docs use a separate step for job summaries and an `npm pack` tarball for `package-spec`.
 
 ### Fixed
 
@@ -202,7 +205,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Plugin API v1 (local modules only).
 - JSON and SARIF reporters (human is the default CLI format). A GitHub annotations reporter was never shipped.
 
-[Unreleased]: https://github.com/dranzer98/axiomlet/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/dranzer98/axiomlet/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/dranzer98/axiomlet/releases/tag/v1.1.0
 [1.0.1]: https://github.com/dranzer98/axiomlet/releases/tag/v1.0.1
 [1.0.0]: https://github.com/dranzer98/axiomlet/releases/tag/v1.0.0
 [0.4.3]: https://github.com/dranzer98/axiomlet/releases/tag/v0.4.3

@@ -45,7 +45,7 @@ Summary: 1 finding(s) (error=1 warning=0 info=0)
 
 Exit code `1` fails CI. Stage the test update too and the check passes.
 
-> **Status:** `1.0.1` on npm. Pin in CI. See [CHANGELOG.md](./CHANGELOG.md) and [docs/compatibility.md](./docs/compatibility.md).
+> **Status:** `1.1.0` on npm. Pin in CI. See [CHANGELOG.md](./CHANGELOG.md) and [docs/compatibility.md](./docs/compatibility.md).
 
 ## Install
 
@@ -214,7 +214,7 @@ Exit codes for `check`: `0` no error findings, `1` error-severity violations, `2
 
 ## CI
 
-- GitHub Action: root [`action.yml`](./action.yml) and [`action/`](./action/). Pin `uses: dranzer98/axiomlet@v1.0.1` or `uses: dranzer98/axiomlet/action@v1.0.1` with `version: "1.0.1"`. Omitting `base` on pull_request jobs infers the PR base; otherwise pass `base` (or `staged`) explicitly.
+- GitHub Action: root [`action.yml`](./action.yml) and [`action/`](./action/). Pin `uses: dranzer98/axiomlet@v1.1.0` or `uses: dranzer98/axiomlet/action@v1.1.0` with `version: "1.1.0"`. Omitting `base` on pull_request jobs infers the PR base; otherwise pass `base` (or `staged`) explicitly.
 - Examples: [`examples/github-workflows/`](./examples/github-workflows/)
 - GitLab: [`integrations/gitlab/axiomlet.gitlab-ci.yml`](./integrations/gitlab/axiomlet.gitlab-ci.yml)
 - Docs: [docs/ci/index.md](./docs/ci/index.md), [docs/hooks.md](./docs/hooks.md)
@@ -274,6 +274,6 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Versioning and license
 
-Semantic versioning; current package version `1.0.1`. Breaking CLI/config changes require a major version and must be called out in [CHANGELOG.md](./CHANGELOG.md). Compatibility: [docs/compatibility.md](./docs/compatibility.md).
+Semantic versioning; current package version `1.1.0`. Breaking CLI/config changes require a major version and must be called out in [CHANGELOG.md](./CHANGELOG.md). Compatibility: [docs/compatibility.md](./docs/compatibility.md).
 
 [MIT](./LICENSE)
