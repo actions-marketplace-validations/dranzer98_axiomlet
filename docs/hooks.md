@@ -2,7 +2,7 @@
 
 Axiomlet stays local-first: hooks only invoke the CLI against your repository Git state. No network is required at evaluation time (installing the package still uses your package manager).
 
-Pin a release (`axiomlet@1.1.0`) in CI and local tooling so everyone runs the same checker.
+Pin a release (`axiomlet@1.1.1`) in CI and local tooling so everyone runs the same checker.
 
 ## pre-commit framework
 
@@ -19,7 +19,8 @@ repos:
         language_version: "20.18.0"
         pass_filenames: false
         always_run: true
-        additional_dependencies: ["axiomlet@1.1.0"]
+        stages: [pre-commit]
+        additional_dependencies: ["axiomlet@1.1.1"]
 ```
 
 Then:
@@ -28,7 +29,7 @@ Then:
 pre-commit install
 ```
 
-Bump the `additional_dependencies` pin when you upgrade.
+Bump the `additional_dependencies` pin when you upgrade. `stages: [pre-commit]` keeps the staged check out of push-time runs and needs pre-commit 3.2.0 or later.
 
 For a push-time check, add a second local hook with `entry: axiomlet check --pre-push` and `stages: [pre-push]`, then run `pre-commit install --hook-type pre-push`. See [Push-time checks](#push-time-checks).
 
@@ -53,7 +54,7 @@ pre-commit install
 pre-commit install --hook-type pre-push   # only if you enabled axiomlet-pre-push
 ```
 
-| Hook id | Default stage | Command |
+| Hook id | Stage | Command |
 | --- | --- | --- |
 | `axiomlet` | pre-commit | `npx --no-install axiomlet check --staged` |
 | `axiomlet-pre-push` | pre-push | `npx --no-install axiomlet check --pre-push` |
@@ -76,7 +77,7 @@ The `pre-push` script runs `axiomlet check --pre-push`. It skips branch deletion
 With husky in a Node repo:
 
 ```bash
-pnpm add -D axiomlet@1.1.0 husky
+pnpm add -D axiomlet@1.1.1 husky
 pnpm exec husky init
 ```
 
