@@ -23,7 +23,7 @@ Start here for operator and contributor docs. The package README is the first im
 | --- | --- |
 | [Getting started](./getting-started.md) | Install, init, first check, reading findings |
 | [Concepts](./concepts.md) | What Axiomlet checks and what it does not prove |
-| [Architecture](./architecture.md) | CLI → Git → analyzers → rules → reporters |
+| [Architecture](./architecture.md) | CLI, Git, analyzers, rules, reporters |
 | [CLI](./cli.md) | Commands and flags |
 | [Reporting](./reporting.md) | Human, JSON, SARIF, annotations, markdown |
 | [Monorepo](./monorepo.md) | Nested package configs |

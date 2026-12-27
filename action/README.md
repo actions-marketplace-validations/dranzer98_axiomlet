@@ -63,17 +63,20 @@ Prefer an explicit `base` on non-PR workflows. Do not pass `origin/<default-bran
 
 ## Annotations and job summary
 
-Pass `format: annotations` so findings appear as inline PR annotations. For a job summary, either:
+Pass `format: annotations` so findings appear as inline PR annotations. For a job summary, add a separate CLI step that appends `--format markdown` output to `$GITHUB_STEP_SUMMARY`:
 
-- run a second CLI step that appends `--format markdown` to `$GITHUB_STEP_SUMMARY`, or
-- set `format: markdown` and redirect that Action step's stdout to the summary file in your workflow.
+```yaml
+- name: Axiomlet job summary
+  if: always()
+  run: npx --yes axiomlet@1.0.1 check --base origin/main --format markdown >> "$GITHUB_STEP_SUMMARY" || true
+```
 
 Example workflow: [`examples/github-workflows/pr-reports.yml`](../examples/github-workflows/pr-reports.yml). Format details: [docs/reporting.md](../docs/reporting.md).
 
 ## Inputs
 
-See [action.yml](./action.yml) (same as root). Prefer `version` pins from npm. Use `package-spec` only when you must install from GitHub before a release is published.
+See [action.yml](./action.yml) (same as root). Prefer `version` pins from npm. Use `package-spec` to install a tarball built with `npm pack` (a local path or URL), for example to test an unreleased build. Use a tarball rather than a GitHub spec such as `github:dranzer98/axiomlet#v1.0.1`: the compiled `dist/` output ships only in packed builds.
 
 ## Marketplace listing
 
-Publishing to the GitHub Marketplace is a manual maintainer step and requires repository maintainer credentials. GitHub only auto-lists the **root** `action.yml`. Full checklist: [docs/marketplace.md](../docs/marketplace.md). Short pointer: [docs/marketplace.md](../docs/marketplace.md).
+Publishing to the GitHub Marketplace is a manual maintainer step and requires repository maintainer credentials. GitHub only auto-lists the **root** `action.yml`. Full checklist: [docs/marketplace.md](../docs/marketplace.md).

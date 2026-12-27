@@ -23,7 +23,7 @@ rules:
     severity: warning
 ```
 
-In nested monorepos, `plugins` arrays **concatenate** root → package (de-duplicated, order preserved). Specifiers stay repository-relative, like other globs.
+In nested monorepos, `plugins` arrays **concatenate** root to package (de-duplicated, order preserved). Specifiers stay repository-relative, like other globs.
 
 `axiomlet check` reports `Plugins loaded: N` in the human preamble when at least one module loads.
 

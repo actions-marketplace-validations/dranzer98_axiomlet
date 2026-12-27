@@ -26,7 +26,7 @@ Analyzer diagnostics (if any) print after findings as a separate section.
 Example:
 
 ```text
-error architecture-boundaries src/domain/leak.ts:1:10 Layer "domain" must not import layer "infrastructure" (via "../infrastructure/db.js").
+error architecture-boundaries src/domain/leak.ts:1:20 Layer "domain" must not import layer "infrastructure" (via "../infrastructure/db.js").
   remediation: Allow "infrastructure" in architecture-boundaries layer "domain".mayImport, or remove the dependency.
   path: src/domain/leak.ts -> src/infrastructure/db.ts
 ```
@@ -39,13 +39,13 @@ Writes a single JSON document to stdout (no human preamble):
 {
   "findings": [
     {
-      "ruleId": "no-forbidden-imports",
+      "ruleId": "architecture-boundaries",
       "severity": "error",
-      "filePath": "src/a.ts",
-      "message": "Forbidden import \"lodash\"",
-      "location": { "line": 1, "column": 10 },
-      "suggestion": "Remove the import or adjust no-forbidden-imports options.forbidden.",
-      "dependencyPath": ["src/a.ts", "src/barrel.ts", "src/forbidden.ts"]
+      "filePath": "src/domain/leak.ts",
+      "message": "Layer \"domain\" must not import layer \"infrastructure\" (via \"../infrastructure/db.js\").",
+      "suggestion": "Allow \"infrastructure\" in architecture-boundaries layer \"domain\".mayImport, or remove the dependency.",
+      "location": { "line": 1, "column": 20, "endLine": 1, "endColumn": 45 },
+      "dependencyPath": ["src/domain/leak.ts", "src/infrastructure/db.ts"]
     }
   ],
   "summary": { "error": 1, "warning": 0, "info": 0 },
@@ -122,6 +122,6 @@ Writes a Markdown report intended for the GitHub Actions job summary (`$GITHUB_S
   run: npx axiomlet@1.0.1 check --base origin/main --format markdown >> "$GITHUB_STEP_SUMMARY"
 ```
 
-The report includes a title, optional human preamble as blockquotes, finding headings with severity / rule / path, remediation bullets, dependency paths, and analyzer diagnostics when present.
+The report includes a title, a summary line, finding headings with severity / rule / path, remediation bullets, dependency paths, and analyzer diagnostics when present.
 
 Full pull-request-oriented workflow example (annotations + job summary + optional SARIF): [`examples/github-workflows/pr-reports.yml`](../examples/github-workflows/pr-reports.yml). See also [ci.md](./ci/index.md).

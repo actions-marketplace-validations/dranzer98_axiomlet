@@ -23,7 +23,7 @@ Top-level `requireInChangeSet: true` remains supported for backward compatibilit
 | `mappings` | `array` | yes | Non-empty list of `{ source, test, mode? }` glob pairs |
 | `requireInChangeSet` | `boolean` | no | When `true`, upgrades default `exists` to `exists-and-changed` (backward compatible). Explicit `changed` is unchanged. Prefer per-mapping `mode`. Default `false`. |
 
-Path mapping rewrites the matched source path into the test path using parallel glob segments (for example `src/**/*.ts` → `tests/**/*.test.ts` maps `src/foo/bar.ts` → `tests/foo/bar.test.ts`).
+Path mapping rewrites the matched source path into the test path using parallel glob segments (for example, mapping `src/**/*.ts` to `tests/**/*.test.ts` turns `src/foo/bar.ts` into `tests/foo/bar.test.ts`).
 
 ### Example
 

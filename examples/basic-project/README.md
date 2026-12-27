@@ -50,7 +50,7 @@ git config user.name "Axiomlet Demo"
 git config user.email "demo@axiomlet.local"
 git add -A && git commit -m "base"
 
-# Introduce a domain → infrastructure import (architecture-boundaries + often forbidden)
+# Introduce a domain-to-infrastructure import (architecture-boundaries + often forbidden)
 cat > src/domain/bad.ts <<'EOF'
 import { connect } from "../infrastructure/db.js";
 export const leak = connect;

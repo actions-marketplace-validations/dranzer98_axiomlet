@@ -25,8 +25,8 @@ Default path: `.axiomlet-baseline.json`.
     {
       "ruleId": "no-forbidden-imports",
       "filePath": "src/a.ts",
-      "message": "Forbidden import \"lodash\"",
-      "location": { "line": 1, "column": 10 }
+      "message": "Forbidden import \"lodash\" matches policy pattern.",
+      "location": { "line": 1, "column": 15, "endLine": 1, "endColumn": 23 }
     }
   ]
 }

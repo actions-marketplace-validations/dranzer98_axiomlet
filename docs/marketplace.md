@@ -23,7 +23,7 @@ Official docs: [Publishing actions in GitHub Marketplace](https://docs.github.co
 
 1. Confirm root `action.yml` fields (`name`, `description`, `branding`) match the listing card. Keep `action/action.yml` in sync (tests enforce this).
 2. Merge the readiness change to `main`, then create an annotated release tag whose commit includes root `action.yml` (prefer the tag that matches the published npm version; `v1.0.1` is the current published listing).
-3. Open **https://github.com/dranzer98/axiomlet/releases/new** (or **Releases** → **Draft a new release**).
+3. Open **https://github.com/dranzer98/axiomlet/releases/new** (or **Releases**, then **Draft a new release**).
 4. Choose the new tag (or create it in the UI from `main`). Set a release title.
 5. If the **Publish this Action to the GitHub Marketplace** checkbox is locked, open the linked **GitHub Marketplace Developer Agreement**, accept it as the repository owner, then return and re-select the tag (accepting the agreement can clear the tag field).
 6. Check **Publish this Action to the GitHub Marketplace**.
