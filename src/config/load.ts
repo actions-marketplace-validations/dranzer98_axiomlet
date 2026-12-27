@@ -135,13 +135,23 @@ export async function loadConfig(options: LoadConfigOptions = {}): Promise<LoadC
         );
       }
       const loaded = await loadConfigFile(configPath, content);
-      return { configPath, rootDir: path.dirname(configPath), config: loaded.config };
+      return {
+        configPath,
+        rootDir: path.dirname(configPath),
+        config: loaded.config,
+        disabledRules: loaded.disabledRules,
+      };
     }
     if (!(await pathExists(configPath))) {
       throw new ConfigError(`Config file not found: ${configPath}`, configPath);
     }
     const loaded = await loadConfigFile(configPath);
-    return { configPath, rootDir: path.dirname(configPath), config: loaded.config };
+    return {
+      configPath,
+      rootDir: path.dirname(configPath),
+      config: loaded.config,
+      disabledRules: loaded.disabledRules,
+    };
   }
 
   let rootDir: string | undefined;
@@ -175,5 +185,5 @@ export async function loadConfig(options: LoadConfigOptions = {}): Promise<LoadC
   const configPath = path.join(rootDir, filename);
   const loaded = await loadConfigFile(configPath, content);
 
-  return { configPath, rootDir, config: loaded.config };
+  return { configPath, rootDir, config: loaded.config, disabledRules: loaded.disabledRules };
 }

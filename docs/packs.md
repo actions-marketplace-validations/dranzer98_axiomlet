@@ -79,6 +79,8 @@ Rule entries merge by id: a later entry replaces the whole earlier entry, includ
 
 Failures (missing path, invalid YAML, bad schema, remote URL) produce a configuration error and exit code `2`.
 
+Set `rules.<id>: false` in the repository config to turn off a pack rule. In a nested package config, `false` turns the pack rule off for that package only.
+
 ## Example
 
 See [`examples/packs/typescript-strict/`](../examples/packs/typescript-strict/).
