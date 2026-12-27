@@ -44,20 +44,28 @@ describe("GitHub Action manifest", () => {
 });
 
 describe("pre-commit hook definitions", () => {
-  it("exports staged and pre-push hooks with pinned dependencies", async () => {
+  it("exports staged and pre-push hooks that run the project-installed CLI", async () => {
     const text = await readFile(path.join(repoRoot, ".pre-commit-hooks.yaml"), "utf8");
     const hooks = parseYaml(text) as Array<{
       id: string;
       entry: string;
+      language: string;
+      pass_filenames?: boolean;
       additional_dependencies?: string[];
       stages?: string[];
     }>;
 
     const staged = hooks.find((hook) => hook.id === "axiomlet");
     const push = hooks.find((hook) => hook.id === "axiomlet-pre-push");
-    expect(staged?.entry).toContain("check --staged");
-    expect(staged?.additional_dependencies?.[0]).toBe("axiomlet@1.0.1");
-    expect(push?.entry).toBe("axiomlet check");
+    expect(staged?.entry).toBe("npx --no-install axiomlet check --staged");
+    expect(push?.entry).toBe("npx --no-install axiomlet check");
     expect(push?.stages).toContain("pre-push");
+    for (const hook of [staged, push]) {
+      // `language: node` installs this repository as a git dependency, which has no
+      // compiled dist/ and therefore no axiomlet bin.
+      expect(hook?.language).toBe("system");
+      expect(hook?.pass_filenames).toBe(false);
+      expect(hook?.additional_dependencies).toBeUndefined();
+    }
   });
 });
