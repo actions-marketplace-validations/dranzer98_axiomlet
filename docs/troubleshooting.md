@@ -7,6 +7,7 @@ Practical issues seen with the current CLI and Action. Prefer precise config fix
 | Symptom | Likely cause | What to try |
 | --- | --- | --- |
 | Exit `2` on start | Unknown keys, invalid rule options, bad YAML | Read the error text; fail-closed validation rejects extras. See [configuration.md](./configuration.md). |
+| Exit `2` with `ambiguous argument 'HEAD'` | The repository has no commits yet, so there is no `HEAD` to compare against | Make an initial commit, then run `axiomlet check`. `axiomlet init` works before the first commit. |
 | Rule never fires | Rule not listed under `rules`, or path excluded | `axiomlet rules`; check `include` / `exclude` and nested package partitions ([monorepo.md](./monorepo.md)). |
 | Companion finding on every run | Mode expects `changed` or `exists-and-changed` | Confirm companion mode in [rules](./rules.md); `exists` only checks snapshot presence. |
 
@@ -32,7 +33,7 @@ Practical issues seen with the current CLI and Action. Prefer precise config fix
 | C++ angle include unresolved | No matching `compile_commands` entry or `includePaths` | Exact/suffix path match only (not basename). Configure `languages.cpp`. |
 | TS path alias missing on `--staged` / `--base` after a package `extends` | Local `node_modules` is missing the package tsconfig, or the resolved file sits outside the repository | Install the package locally, vendor the base tsconfig, or set `languages.typescript.tsconfig` to an in-repo file. Tsconfig files outside the repository are skipped. |
 | C# architecture edge missing for `using Infra;` | Namespace does not map to in-repo `.cs` files, or layer globs do not match the resolved path | Put sources under `Infra/`, `src/Infra/`, or `src/main/csharp/Infra/`, and match those paths in layer globs. |
-| `commit-message` finding without inspecting subjects | The rule is enabled and `--base` was omitted | Run `axiomlet check --base <ref>`. Working-tree and `--staged` checks emit an explicit finding that `--base` is required. |
+| `commit-message` finding without inspecting subjects | The rule is enabled and `--base` was omitted | Run `axiomlet check --base <ref>`. Working-tree and `--staged` checks with changed files emit an explicit finding that `--base` is required. |
 
 ## CI
 

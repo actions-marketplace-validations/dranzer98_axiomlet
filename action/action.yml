@@ -14,8 +14,8 @@ inputs:
     default: "1.0.1"
   package-spec:
     description: >-
-      Full npm install spec override (for example github:dranzer98/axiomlet#v1.0.1).
-      When set, version is ignored.
+      Full npm install spec override, such as a tarball path or URL from
+      `npm pack`. When set, version is ignored.
     required: false
     default: ""
   base:
@@ -34,9 +34,9 @@ inputs:
   format:
     description: >-
       Output format for check (human, json, sarif, annotations, or markdown).
-      Use annotations for inline PR annotations; markdown for GITHUB_STEP_SUMMARY
-      (append the step stdout in a follow-up workflow step, or set format=markdown
-      when the Action step itself is redirected to the summary file).
+      Use annotations for inline PR annotations. For a job summary, add a
+      separate `run:` step that appends `npx axiomlet check --format markdown`
+      output to GITHUB_STEP_SUMMARY.
     required: false
     default: "human"
   severity:

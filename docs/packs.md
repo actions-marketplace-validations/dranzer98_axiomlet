@@ -19,12 +19,18 @@ packs:
   # - @acme/axiomlet-pack-ts
 
 rules:
-  # Repository config overlays pack defaults (repo wins on conflicts)
+  # A repository entry replaces the pack's entry for the same rule id,
+  # so repeat the options you want to keep.
   naming-conventions:
     severity: error
+    options:
+      rules:
+        - paths:
+            - "src/**/*.ts"
+          style: kebab-case
 ```
 
-In nested monorepos, `packs` arrays **concatenate** root → package (de-duplicated, order preserved), same as `plugins`.
+In nested monorepos, `packs` arrays **concatenate** root to package (de-duplicated, order preserved), same as `plugins`.
 
 `axiomlet check` reports `Packs loaded: N` in the human preamble when at least one pack loads.
 
@@ -68,6 +74,8 @@ Nested `packs` inside a pack are **rejected** (compose packs from the repository
 
 1. Load each pack in `packs` order (later packs overlay earlier packs).
 2. Overlay the repository / package `.axiomlet.yml` (repo wins).
+
+Rule entries merge by id: a later entry replaces the whole earlier entry, including its `options`. To change only the severity of a pack rule, copy the pack's `options` into the repository entry.
 
 Failures (missing path, invalid YAML, bad schema, remote URL) produce a configuration error and exit code `2`.
 

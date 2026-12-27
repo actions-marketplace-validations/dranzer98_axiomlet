@@ -70,7 +70,7 @@ New exports may appear in minor releases. Removing or renaming a documented expo
 
 - New optional top-level keys (introduced with docs and changelog), including `conditionals` and `profiles`
 - New builtin rule ids and optional rule options
-- New CLI commands or `--format` values (for example `--profile`)
+- New CLI commands, flags (for example `--profile`), or `--format` values
 - New optional fields on findings (for example `dependencyPath`) when reporters remain backward compatible
 
 ### Requires a new config `version`

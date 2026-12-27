@@ -43,13 +43,16 @@ git add .axiomlet.yml
 npx axiomlet check --staged
 ```
 
-`--base <ref>` loads `.axiomlet.yml` from `<ref>`, not from the candidate branch tip. Commit the policy on that ref first, and pass a local ref that exists in this clone:
+`--base <ref>` checks the commits on your branch since it diverged from `<ref>`, and loads `.axiomlet.yml` from `<ref>`, not from the candidate branch tip. Commit the policy on that ref first, then commit your work on a branch and pass a local ref that exists in this clone:
 
 ```bash
 git config user.name "Axiomlet Demo"
 git config user.email "demo@axiomlet.local"
 git add .axiomlet.yml && git commit -m "Add Axiomlet policy"
-npx axiomlet check --base "$(git branch --show-current)"
+base="$(git branch --show-current)"
+git switch -c try-axiomlet
+# edit files, then commit them on this branch
+npx axiomlet check --base "$base"
 ```
 
 Pass `origin/main` only after a remote is added and that remote-tracking ref exists. See [cli.md](./cli.md).

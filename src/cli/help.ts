@@ -26,7 +26,7 @@ Options:
                        (disk on working-tree checks; snapshot on --staged / --base)
   --format <human|json|sarif|annotations|markdown>
                        Output format for check (default: human); architecture supports human|json
-  --severity <level>    Minimum severity to report: error|warning|info
+  --severity <level>   Minimum severity to report: error|warning|info
                        (default: info - report all)
   --baseline [path]    Exclude findings listed in a baseline file
   --no-baseline        Ignore configured / CLI baseline

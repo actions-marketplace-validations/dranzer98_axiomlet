@@ -66,13 +66,13 @@ Supported today for **import extraction** and import-aware rules (`architecture-
 - **Level 2 (optional, offline):** angle includes resolve via `languages.cpp.includePaths` and/or `-I` / `-isystem` / `-iquote` directories from `compile_commands.json`. Entries match by exact or suffix path (not basename alone). Set `languages.cpp.compileCommands` to an explicit repo-relative path, or place `compile_commands.json` at the repository root for auto-discovery. Missing/invalid configured databases produce warning diagnostics.
 - **Not** full preprocessor correctness, modules, or libclang/LLVM-backed compile graphs. libclang is not invoked. Offline only; no mandatory compiler toolchain.
 
-Filesystem / Git rules (`protected-paths`, `required-tests`, `required-files`, `required-migrations`, `file-scope`, `ownership`, `naming-conventions`, `changelog-required`, `documentation-required`) apply to **any** changed path, regardless of language. Import-graph rules (`architecture-boundaries`, `package-boundaries`, `dependency-allowlist`, `no-forbidden-imports`, `no-circular-dependencies`) use analyzer resolution. `commit-message` inspects commit subjects for `--base` ranges rather than file contents. When the rule is enabled without `--base`, the check emits an explicit finding that `--base` is required.
+Filesystem / Git rules (`protected-paths`, `required-tests`, `required-files`, `required-migrations`, `file-scope`, `ownership`, `naming-conventions`, `changelog-required`, `documentation-required`) apply to **any** changed path, regardless of language. Import-graph rules (`architecture-boundaries`, `package-boundaries`, `dependency-allowlist`, `no-forbidden-imports`, `no-circular-dependencies`) use analyzer resolution. `commit-message` inspects commit subjects for `--base` ranges rather than file contents. When the rule is enabled without `--base` and files have changed, the check emits an explicit finding that `--base` is required.
 
 ## Not yet supported
 
 Analyzers are not implemented for:
 
-- PHP, Ruby, Kotlin, Swift, and others listed as future targets in the engineering plan
+- PHP, Ruby, Kotlin, Swift, and other languages. Path-based rules still cover their files, and [plugins](./plugins.md) can add analyzers for them.
 
 Language-specific forms outside the extractors above (for example full Maven/Gradle or `go.mod` graphs) are best-effort only. Rust Cargo registry resolution and C++ full preprocessor/module maps remain out of scope.
 

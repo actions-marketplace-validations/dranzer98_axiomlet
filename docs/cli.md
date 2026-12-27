@@ -23,7 +23,7 @@ High-confidence signals become active rules. Each rule carries a one-line commen
 
 | Signal | Generated rule |
 | --- | --- |
-| Sources under `src/`, `lib/`, `app/`, or `packages/*/src` with tests in `tests/`, `test/`, `__tests__/`, or next to the source (`*.test.*`, `*.spec.*`) | `required-tests` mapping with `mode: exists-and-changed`, one per file extension |
+| Sources under `src/`, `lib/`, `app/`, `packages/*/src`, or `apps/*/src` with tests in `tests/`, `test/`, `__tests__/`, or next to the source (`*.test.*`, `*.spec.*`) | `required-tests` mapping with `mode: exists-and-changed`, one per file extension |
 | Python sources with `test_*.py` or `*_test.py` tests | `required-tests` mapping for the package root that pairs the most files |
 | Go `*_test.go` files next to sources | `required-tests` mapping `**/*.go` to `**/*_test.go` |
 | `*.up.sql` files with matching `*.down.sql` files | `required-migrations` mapping from each up migration to its down migration |
@@ -47,8 +47,8 @@ Load config, detect Git changes, analyze, evaluate enabled rules, apply suppress
 
 | Option | Description |
 | --- | --- |
-| `--staged` | Use staged changes only |
-| `--base <ref>` | Compare against a Git ref (mutually exclusive with `--staged`). Diffs enable rename (`-M`) and copy (`-C`) detection. Policy, in-repo packs, plugins, and baselines are loaded from this ref unless `--policy-ref` or `--config` overrides the root policy file. |
+| `--staged` | Use staged changes only. Policy, packs, plugins, and baselines are read from the index, so stage `.axiomlet.yml` and any baseline file first |
+| `--base <ref>` | Compare committed changes on `HEAD` against the merge base with `<ref>` (`<ref>...HEAD`); uncommitted edits stay out of the change set. Mutually exclusive with `--staged`. Diffs enable rename (`-M`) and copy (`-C`) detection. Policy, in-repo packs, plugins, and baselines are loaded from this ref unless `--policy-ref` or `--config` overrides the root policy file. |
 | `--policy-ref <ref>` | Load root and nested `.axiomlet.yml` from this Git revision. Default for `--base` is the `--base` ref. In-repo packs, plugins, and baselines follow the same revision. |
 | `--allow-package-extensions` | On `--staged` / `--base`, allow package-name packs and plugins from local `node_modules`. Default is fail closed. |
 | `--config <path>` | Load the root policy file from this path. Working-tree checks read the named file from disk. `--staged` and `--base` load an in-repo `--config` file from the trusted snapshot (index, `--base` ref, or `--policy-ref`) and fail closed if it is missing. A path outside the repository still reads from disk. Nested configs still follow `--policy-ref` / `--base` when those are set. |
@@ -59,7 +59,7 @@ Load config, detect Git changes, analyze, evaluate enabled rules, apply suppress
 | `--no-baseline` | Ignore configured and CLI baseline paths |
 | `--update-baseline [path]` | Rewrite the baseline from current findings (after suppressions), then apply it |
 
-Without `--staged` or `--base`, Axiomlet uses the default working-tree change detection against `HEAD`.
+Without `--staged` or `--base`, Axiomlet compares the working tree against `HEAD`: staged and unstaged edits plus untracked files that `.gitignore` does not exclude.
 
 **Exit codes**
 
