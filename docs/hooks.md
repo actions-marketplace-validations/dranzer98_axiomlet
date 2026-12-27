@@ -6,21 +6,45 @@ Pin a release (`axiomlet@1.0.1`) in CI and local tooling so everyone runs the sa
 
 ## pre-commit framework
 
-This repository exports hooks via [`.pre-commit-hooks.yaml`](../.pre-commit-hooks.yaml).
+Define a local hook in `.pre-commit-config.yaml`. pre-commit installs Node.js and the pinned npm package into its own environment, so the repository needs no other setup:
 
-In a consuming repo `.pre-commit-config.yaml`:
+```yaml
+repos:
+  - repo: local
+    hooks:
+      - id: axiomlet
+        name: axiomlet check (staged)
+        entry: axiomlet check --staged
+        language: node
+        language_version: "20.18.0"
+        pass_filenames: false
+        always_run: true
+        additional_dependencies: ["axiomlet@1.0.1"]
+```
+
+Then:
+
+```bash
+pre-commit install
+```
+
+Bump the `additional_dependencies` pin when you upgrade.
+
+### Hooks from this repository
+
+When the project already installs Axiomlet (for example as a devDependency), reference the hooks this repository exports in [`.pre-commit-hooks.yaml`](../.pre-commit-hooks.yaml). They run the installed CLI through `npx --no-install`, so your lockfile pins the version:
 
 ```yaml
 repos:
   - repo: https://github.com/dranzer98/axiomlet
-    rev: v1.0.1
+    rev: <tag or commit>
     hooks:
       - id: axiomlet
       # Optional push-time check:
       # - id: axiomlet-pre-push
 ```
 
-Then:
+Pin `rev` to a release newer than `v1.0.1`, or to a `main` commit whose `.pre-commit-hooks.yaml` uses `language: system`. Then:
 
 ```bash
 pre-commit install
@@ -29,10 +53,8 @@ pre-commit install --hook-type pre-push   # only if you enabled axiomlet-pre-pus
 
 | Hook id | Default stage | Command |
 | --- | --- | --- |
-| `axiomlet` | pre-commit | `axiomlet check --staged` |
-| `axiomlet-pre-push` | pre-push | `axiomlet check` |
-
-Update `rev` and `additional_dependencies` pins together when you upgrade.
+| `axiomlet` | pre-commit | `npx --no-install axiomlet check --staged` |
+| `axiomlet-pre-push` | pre-push | `npx --no-install axiomlet check` |
 
 ## Simple Git hooks
 

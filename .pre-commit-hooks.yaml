@@ -1,34 +1,30 @@
 # Hook definitions for https://pre-commit.com consumers.
-# In a consuming repo:
+# In a consuming repo that already installs Axiomlet (devDependency or global):
 #
 #   repos:
 #     - repo: https://github.com/dranzer98/axiomlet
-#       rev: v1.0.1
+#       rev: <tag or commit>
 #       hooks:
 #         - id: axiomlet
 #
-# Pin `rev` to a tag or commit. additional_dependencies pins the npm package.
+# These hooks run the Axiomlet your project installs, so the lockfile pins the
+# version. For a hook that pre-commit installs itself, use a `repo: local` hook
+# with `additional_dependencies: ["axiomlet@<version>"]` (see docs/hooks.md).
 
 - id: axiomlet
   name: axiomlet check (staged)
   description: Run Axiomlet policy checks against staged Git changes
-  entry: axiomlet check --staged
-  language: node
-  language_version: "20.18.0"
+  entry: npx --no-install axiomlet check --staged
+  language: system
   pass_filenames: false
   always_run: true
-  additional_dependencies:
-    - axiomlet@1.0.1
 
 - id: axiomlet-pre-push
   name: axiomlet check (working tree)
   description: Run Axiomlet policy checks against the working tree vs HEAD
-  entry: axiomlet check
-  language: node
-  language_version: "20.18.0"
+  entry: npx --no-install axiomlet check
+  language: system
   pass_filenames: false
   always_run: true
   stages:
     - pre-push
-  additional_dependencies:
-    - axiomlet@1.0.1
