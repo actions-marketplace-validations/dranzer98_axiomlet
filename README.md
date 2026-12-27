@@ -14,6 +14,37 @@ It complements ESLint, Semgrep, and your test suite. It does not replace them.
 
 AI agents can write plausible code quickly and still skip companion tests, migrations, generated clients, or architecture boundaries. Axiomlet checks the patch against explicit rules before review.
 
+## What it looks like
+
+`.axiomlet.yml`:
+
+```yaml
+version: 1
+rules:
+  required-tests:
+    options:
+      mappings:
+        - source: "src/**/*.ts"
+          test: "tests/**/*.test.ts"
+          mode: exists-and-changed
+```
+
+Edit `src/math.ts`, stage it without touching `tests/math.test.ts`, and run `npx axiomlet check --staged`:
+
+```text
+Loaded config: .axiomlet.yml (1 rule enabled)
+Changed files (staged): 1
+  added=0 modified=1 deleted=0 renamed=0
+Language analysis: 1 file(s) analyzed
+
+error required-tests src/math.ts Changed source "src/math.ts" requires test file "tests/math.test.ts" to exist and be included in the same change set.
+  remediation: Satisfy companion mode "exists-and-changed" for tests/math.test.ts, or adjust required-tests mappings.
+
+Summary: 1 finding(s) (error=1 warning=0 info=0)
+```
+
+Exit code `1` fails CI. Stage the test update too and the check passes.
+
 > **Status:** `1.0.1` on npm. Pin in CI. See [CHANGELOG.md](./CHANGELOG.md) and [docs/compatibility.md](./docs/compatibility.md).
 
 ## Install
@@ -36,7 +67,7 @@ npx axiomlet check
 npx axiomlet rules
 ```
 
-If you installed from npm, or you are reading this page on npm or Marketplace, start with the five-minute example below. The published package includes the CLI and docs. It does not ship `examples/`.
+Reading this on npm or Marketplace? The five-minute example below runs without cloning the repository.
 
 ## Five-minute example
 
@@ -51,7 +82,6 @@ mkdir -p src/domain src/infrastructure
 echo 'export const id = 1' > src/domain/user.ts
 echo 'export const connect = () => {}' > src/infrastructure/db.ts
 git add -A && git commit -m "base"
-npx axiomlet init
 cat > .axiomlet.yml <<'EOF'
 version: 1
 rules:
@@ -144,8 +174,10 @@ rules:
       mappings:
         - source: "src/**/*.ts"
           test: "tests/**/*.test.ts"
-          mode: exists
+          mode: exists-and-changed
 ```
+
+Modes: `exists` requires the test file to exist, `changed` requires the patch to touch it, and `exists-and-changed` requires both, so an edited source ships with an edited test. The default is `exists`.
 
 Full schema: [docs/configuration.md](./docs/configuration.md). Rule catalog: [docs/rules.md](./docs/rules.md).
 
@@ -185,6 +217,26 @@ Exit codes for `check`: `0` no error findings, `1` error-severity violations, `2
 - Examples: [`examples/github-workflows/`](./examples/github-workflows/)
 - GitLab: [`integrations/gitlab/axiomlet.gitlab-ci.yml`](./integrations/gitlab/axiomlet.gitlab-ci.yml)
 - Docs: [docs/ci/index.md](./docs/ci/index.md), [docs/hooks.md](./docs/hooks.md)
+
+## Use with coding agents
+
+Add this line to `AGENTS.md`, `CLAUDE.md`, or a Cursor rule:
+
+```markdown
+Before you finish a task, run `npx axiomlet check`. If it exits non-zero, add the missing companion files or fix the flagged import, then run it again until it exits 0. On a committed branch, run `npx axiomlet check --base main`.
+```
+
+For Claude Code, a `Stop` hook in `.claude/settings.json` sends the findings back to the agent so it keeps working until the patch is complete:
+
+```json
+{
+  "hooks": {
+    "Stop": [{ "hooks": [{ "type": "command", "command": "npx axiomlet check 1>&2 || exit 2" }] }]
+  }
+}
+```
+
+Plain `axiomlet check` covers uncommitted and untracked files, so the agent's work in progress is in scope. Axiomlet checks that the patch includes what your explicit rules require; your tests and reviewers judge whether the logic is right.
 
 ## Documentation
 
