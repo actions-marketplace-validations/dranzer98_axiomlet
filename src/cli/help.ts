@@ -9,7 +9,7 @@ Usage:
   axiomlet <command> [options]
 
 Commands:
-  init                 Scaffold a starter .axiomlet.yml
+  init                 Scaffold a starter .axiomlet.yml from the detected repository layout
   check                Evaluate configured policy rules against Git changes
   architecture         Report import graph / cycles for the change set
   baseline update      Write a baseline of current findings
@@ -38,6 +38,7 @@ Options:
                        On --staged / --base checks, allow package-name packs and
                        plugins from local node_modules (opt-in; default fail closed)
   --force              Overwrite an existing .axiomlet.yml (init)
+  --no-detect          Write the generic starter without scanning the repository (init)
   -h, --help           Show help
   -V, --version        Show version
 

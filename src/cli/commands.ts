@@ -14,6 +14,7 @@ import {
   DEFAULT_CONFIG_FILENAME,
   loadConfig,
   loadConfigFile,
+  parseConfigFileText,
   explicitConfigUsesSnapshot,
   partitionChangeSetByConfig,
   applySelectedProfiles,
@@ -62,6 +63,12 @@ import { formatHelp, formatVersion } from "./help.js";
 import { PACKAGE_VERSION } from "./package-meta.js";
 import type { ParsedArgs } from "./parse-args.js";
 import { resolvePolicySource } from "./policy-source.js";
+import {
+  describeLayout,
+  detectRepositoryLayout,
+  hasDetections,
+  renderDetectedConfig,
+} from "./detect-layout.js";
 import { STARTER_AXIOMLET_YML } from "./scaffold.js";
 
 export interface CommandResult {
@@ -191,8 +198,21 @@ export async function runInit(
     };
   }
 
+  let contents = STARTER_AXIOMLET_YML;
+  let detectedLines: string[] = [];
+  if (!args.flags.noDetect) {
+    const layout = await detectRepositoryLayout(targetDir);
+    if (hasDetections(layout)) {
+      const rendered = renderDetectedConfig(layout);
+      if (isLoadableStarter(rendered, configPath)) {
+        contents = rendered;
+        detectedLines = describeLayout(layout);
+      }
+    }
+  }
+
   try {
-    await writeFile(configPath, STARTER_AXIOMLET_YML, "utf8");
+    await writeFile(configPath, contents, "utf8");
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     return {
@@ -202,11 +222,34 @@ export async function runInit(
     };
   }
 
+  if (detectedLines.length > 0) {
+    return {
+      exitCode: EXIT_SUCCESS,
+      stdout: [
+        `Created ${relativePath} from the detected repository layout:`,
+        ...detectedLines.map((line) => `  ${line}`),
+        "Review the file, uncomment the suggestions you want, then run `axiomlet check`.",
+        "",
+      ].join("\n"),
+      stderr: "",
+    };
+  }
+
   return {
     exitCode: EXIT_SUCCESS,
     stdout: `Created ${relativePath}\nEdit the file to match your repository layers and policies, then run \`axiomlet check\`.\n`,
     stderr: "",
   };
+}
+
+/** True when generated config text parses, validates, and every rule accepts its options. */
+function isLoadableStarter(text: string, configPath: string): boolean {
+  try {
+    resolveEnabledRules(parseConfigFileText(text, configPath).config);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 interface EvaluationSuccess {
