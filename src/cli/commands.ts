@@ -48,6 +48,8 @@ import {
   defaultGitClient,
   getRepositoryRoot,
   GitError,
+  resolvePushBase,
+  revisionHasFile,
   type FileContentProvider,
 } from "../git/index.js";
 import type { GitChangeOptions } from "../git/types.js";
@@ -277,6 +279,8 @@ interface EvaluationSuccess {
   packCount: number;
   /** Policy snapshot used for config, packs, and snapshot baselines. */
   policyContent: FileContentProvider;
+  /** Human preamble lines describing how `--pre-push` chose its base. */
+  pushBaseNotes: string[];
   /**
    * Effective configs keyed by nearest relative directory ("" = root),
    * used to resolve package-local baselines.
@@ -325,6 +329,14 @@ async function evaluateRepository(
         "Options --staged and --base cannot be used together.\nUse one change-selection mode per run.\n",
     };
   }
+  if (args.flags.prePush && (args.flags.staged || args.flags.base !== undefined)) {
+    return {
+      exitCode: EXIT_ERROR,
+      stdout: "",
+      stderr:
+        "Option --pre-push cannot be combined with --staged or --base.\nUse one change-selection mode per run.\n",
+    };
+  }
 
   const cwd = path.resolve(options.cwd ?? process.cwd());
 
@@ -345,14 +357,43 @@ async function evaluateRepository(
     };
   }
 
+  let baseRef = args.flags.base;
+  let policyRef = args.flags.policyRef;
+  const pushBaseNotes: string[] = [];
+  if (args.flags.prePush) {
+    const pushBase = await resolvePushBase(repositoryRoot);
+    if (pushBase === undefined) {
+      return {
+        exitCode: EXIT_SUCCESS,
+        stdout:
+          "No push base found: the current branch has no upstream, and no other default branch (origin/HEAD, main, master, origin/main, origin/master) exists.\nNothing to compare against, so the pre-push check is skipped.\n",
+        stderr: "",
+      };
+    }
+    baseRef = pushBase.ref;
+    pushBaseNotes.push(
+      `Push base: ${pushBase.ref} (${pushBase.source === "upstream" ? "upstream" : "default branch; no upstream set"})`,
+    );
+    if (
+      policyRef === undefined &&
+      args.flags.configPath === undefined &&
+      !(await revisionHasFile(repositoryRoot, pushBase.ref, DEFAULT_CONFIG_FILENAME))
+    ) {
+      policyRef = "HEAD";
+      pushBaseNotes.push(
+        `Push base has no ${DEFAULT_CONFIG_FILENAME}; using the policy committed on HEAD.`,
+      );
+    }
+  }
+
   let changeSet: ChangeSet;
   try {
     const gitOptions: GitChangeOptions = { repositoryRoot };
     if (args.flags.staged) {
       gitOptions.staged = true;
     }
-    if (args.flags.base !== undefined) {
-      gitOptions.baseRef = args.flags.base;
+    if (baseRef !== undefined) {
+      gitOptions.baseRef = baseRef;
     }
     changeSet = await defaultGitClient.getChangedFiles(gitOptions);
   } catch (error) {
@@ -380,7 +421,7 @@ async function evaluateRepository(
       cwd,
       changeSet,
       analysisContent: content,
-      policyRef: args.flags.policyRef,
+      policyRef,
       configPath: args.flags.configPath,
     });
   } catch (error) {
@@ -763,6 +804,7 @@ async function evaluateRepository(
     packCount,
     partitionBaselines,
     policyContent: policySource.content,
+    pushBaseNotes,
   };
 }
 
@@ -952,6 +994,7 @@ export async function runCheck(
     format === "human"
       ? [
           `Loaded config: ${relativeConfig} (${evaluation.enabledRules.length} rule${evaluation.enabledRules.length === 1 ? "" : "s"} enabled)`,
+          ...evaluation.pushBaseNotes,
           ...(evaluation.policySourceDistinct
             ? [`Policy source: ${evaluation.policySourceLabel}`]
             : []),

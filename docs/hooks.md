@@ -30,6 +30,8 @@ pre-commit install
 
 Bump the `additional_dependencies` pin when you upgrade.
 
+For a push-time check, add a second local hook with `entry: axiomlet check --pre-push` and `stages: [pre-push]`, then run `pre-commit install --hook-type pre-push`. See [Push-time checks](#push-time-checks).
+
 ### Hooks from this repository
 
 When the project already installs Axiomlet (for example as a devDependency), reference the hooks this repository exports in [`.pre-commit-hooks.yaml`](../.pre-commit-hooks.yaml). They run the installed CLI through `npx --no-install`, so your lockfile pins the version:
@@ -54,7 +56,7 @@ pre-commit install --hook-type pre-push   # only if you enabled axiomlet-pre-pus
 | Hook id | Default stage | Command |
 | --- | --- | --- |
 | `axiomlet` | pre-commit | `npx --no-install axiomlet check --staged` |
-| `axiomlet-pre-push` | pre-push | `npx --no-install axiomlet check` |
+| `axiomlet-pre-push` | pre-push | `npx --no-install axiomlet check --pre-push` |
 
 ## Simple Git hooks
 
@@ -66,6 +68,8 @@ cp /path/to/axiomlet/integrations/git-hooks/pre-commit .git/hooks/pre-commit
 cp /path/to/axiomlet/integrations/git-hooks/pre-push .git/hooks/pre-push
 chmod +x .git/hooks/pre-commit .git/hooks/pre-push
 ```
+
+The `pre-push` script runs `axiomlet check --pre-push`. It skips branch deletions and pushes that leave out the checked-out commit, because Axiomlet checks `HEAD`.
 
 ## husky
 
@@ -87,13 +91,26 @@ pnpm exec axiomlet check --staged
 
 ```bash
 #!/usr/bin/env sh
-pnpm exec axiomlet check
+pnpm exec axiomlet check --pre-push
 ```
 
 Keep the same version pin as CI (`package.json` / lockfile).
 
+## Push-time checks
+
+`axiomlet check --pre-push` checks the commits on `HEAD` that the push would send. It picks the base without fetching:
+
+1. The current branch's upstream (`@{upstream}`), so only commits the remote does not have yet are checked.
+2. When no upstream is set (a new branch or a first push), the default branch: the first of `origin/HEAD`, `main`, `master`, `origin/main`, `origin/master` that exists and is not the current branch. A new branch is checked against everything it adds on top of the default branch.
+3. When none of those exist, for example the first push of a brand-new repository, the check prints `No push base found` and exits `0`.
+
+The range is `<base>...HEAD`, so uncommitted edits stay out of it. Policy comes from the base, like `--base`. When the base has no root `.axiomlet.yml` (the branch that introduces Axiomlet), policy comes from `HEAD` and the output says so. The preamble names the base it chose, for example `Push base: origin/feature (upstream)`.
+
+The base reflects your last fetch. Run `git fetch` first when you want the newest remote state.
+
 ## Tips
 
 - Prefer `--staged` on pre-commit so only the index is checked.
-- Use `--base <ref>` in CI, not in local commit hooks.
+- Prefer `--pre-push` on pre-push so only unpushed commits are checked.
+- Use `--base <ref>` in CI.
 - Exit codes match the CLI: `0` clean, `1` error findings, `2` config/usage/execution error.
