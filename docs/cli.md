@@ -49,6 +49,7 @@ Load config, detect Git changes, analyze, evaluate enabled rules, apply suppress
 | --- | --- |
 | `--staged` | Use staged changes only. Policy, packs, plugins, and baselines are read from the index, so stage `.axiomlet.yml` and any baseline file first |
 | `--base <ref>` | Compare committed changes on `HEAD` against the merge base with `<ref>` (`<ref>...HEAD`); uncommitted edits stay out of the change set. Mutually exclusive with `--staged`. Diffs enable rename (`-M`) and copy (`-C`) detection. Policy, in-repo packs, plugins, and baselines are loaded from this ref unless `--policy-ref` or `--config` overrides the root policy file. |
+| `--pre-push` | Check the commits a push would send: `--base` set to the current branch's `@{upstream}`, or, when no upstream is set, the first of `origin/HEAD`, `main`, `master`, `origin/main`, `origin/master` that exists and is not the current branch. Offline; it never fetches. When no base exists (for example the first push of a new repository), the check prints a note and exits `0`. When the chosen base has no root `.axiomlet.yml`, policy comes from `HEAD` and the preamble says so. Mutually exclusive with `--staged` and `--base`. |
 | `--policy-ref <ref>` | Load root and nested `.axiomlet.yml` from this Git revision. Default for `--base` is the `--base` ref. In-repo packs, plugins, and baselines follow the same revision. |
 | `--allow-package-extensions` | On `--staged` / `--base`, allow package-name packs and plugins from local `node_modules`. Default is fail closed. |
 | `--config <path>` | Load the root policy file from this path. Working-tree checks read the named file from disk. `--staged` and `--base` load an in-repo `--config` file from the trusted snapshot (index, `--base` ref, or `--policy-ref`) and fail closed if it is missing. A path outside the repository still reads from disk. Nested configs still follow `--policy-ref` / `--base` when those are set. |
@@ -59,7 +60,7 @@ Load config, detect Git changes, analyze, evaluate enabled rules, apply suppress
 | `--no-baseline` | Ignore configured and CLI baseline paths |
 | `--update-baseline [path]` | Rewrite the baseline from current findings (after suppressions), then apply it |
 
-Without `--staged` or `--base`, Axiomlet compares the working tree against `HEAD`: staged and unstaged edits plus untracked files that `.gitignore` does not exclude.
+Without `--staged`, `--base`, or `--pre-push`, Axiomlet compares the working tree against `HEAD`: staged and unstaged edits plus untracked files that `.gitignore` does not exclude.
 
 **Exit codes**
 

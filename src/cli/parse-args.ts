@@ -14,6 +14,11 @@ export interface ParsedArgs {
     staged: boolean;
     base: string | undefined;
     /**
+     * When true, compare against the push base: `@{upstream}`, else the
+     * default branch (`origin/HEAD`, `main`, `master`).
+     */
+    prePush: boolean;
+    /**
      * Explicit trusted Git revision for `.axiomlet.yml`.
      * When unset, `--base` checks load policy from the `--base` ref.
      */
@@ -112,6 +117,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
     version: false,
     staged: false,
     base: undefined as string | undefined,
+    prePush: false,
     policyRef: undefined as string | undefined,
     configPath: undefined as string | undefined,
     format: undefined as ReportFormat | undefined,
@@ -145,6 +151,10 @@ export function parseArgs(argv: string[]): ParsedArgs {
     }
     if (arg === "--staged") {
       flags.staged = true;
+      continue;
+    }
+    if (arg === "--pre-push") {
+      flags.prePush = true;
       continue;
     }
     if (arg === "--force") {

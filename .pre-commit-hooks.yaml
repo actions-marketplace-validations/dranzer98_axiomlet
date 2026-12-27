@@ -20,9 +20,9 @@
   always_run: true
 
 - id: axiomlet-pre-push
-  name: axiomlet check (working tree)
-  description: Run Axiomlet policy checks against the working tree vs HEAD
-  entry: npx --no-install axiomlet check
+  name: axiomlet check (commits being pushed)
+  description: Run Axiomlet policy checks on HEAD against its upstream, or the default branch when no upstream is set
+  entry: npx --no-install axiomlet check --pre-push
   language: system
   pass_filenames: false
   always_run: true

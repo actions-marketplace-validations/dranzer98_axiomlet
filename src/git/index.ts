@@ -16,6 +16,8 @@ export {
   listSnapshotFilesMatchingGlobs,
 } from "./content.js";
 export { materializeSnapshotToTemp } from "./materialize-snapshot.js";
+export { resolvePushBase, revisionHasFile } from "./push-base.js";
+export type { PushBase } from "./push-base.js";
 export type {
   FileContentProvider,
   FileContentSource,

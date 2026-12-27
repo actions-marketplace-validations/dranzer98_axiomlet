@@ -23,6 +23,10 @@ describe("parseArgs", () => {
     expect(parseArgs(["check", "--config=policy.yml"])).toMatchObject({
       flags: { configPath: "policy.yml" },
     });
+    expect(parseArgs(["check", "--pre-push"])).toMatchObject({
+      flags: { prePush: true, staged: false, base: undefined },
+    });
+    expect(parseArgs(["check"]).flags.prePush).toBe(false);
   });
 
   it("parses --format and --severity", () => {

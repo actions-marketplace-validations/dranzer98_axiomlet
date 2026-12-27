@@ -204,6 +204,7 @@ TypeScript, JavaScript, Python, Go, Java, and C# extract imports from source; Ja
 | `axiomlet check` | Evaluate policies against Git changes |
 | `axiomlet check --staged` | Index snapshot only |
 | `axiomlet check --base <ref>` | Diff against a Git ref; policy, in-repo packs, plugins, and baselines come from that trusted ref |
+| `axiomlet check --pre-push` | Commits being pushed: compares against the upstream, or the default branch when no upstream is set |
 | `axiomlet check --format json\|sarif\|annotations\|markdown` | Machine / CI formats |
 | `axiomlet baseline update` | Snapshot findings into a baseline |
 | `axiomlet architecture` | Change-set import graph |

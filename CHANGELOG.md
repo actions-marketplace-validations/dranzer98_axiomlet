@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `axiomlet init` scans the repository layout and writes a starter tailored to it. Detected test layouts (TypeScript and JavaScript `tests/`, `test/`, `__tests__/`, or colocated `*.test.*` / `*.spec.*`; Python `test_*.py` / `*_test.py`; Go `*_test.go`) become `required-tests` mappings with `mode: exists-and-changed`. Up/down SQL pairs, Rails `db/migrate`, and Prisma migrations become `required-migrations` mappings. `generated` folders become `protected-paths` warnings. Layer folders, Alembic, Django, and other migration folders go in as commented suggestions. The scan is offline, bounded, and skips dependency, build, and `.gitignore` folders. For an unrecognized layout, `init` writes the previous generic starter.
 - `axiomlet init --no-detect` writes the generic starter without scanning.
+- `axiomlet check --pre-push` checks the commits a push would send. It compares `HEAD` against the branch's upstream, or, when no upstream is set, against the default branch (`origin/HEAD`, `main`, `master`, `origin/main`, `origin/master`). It never fetches. When no base exists it prints a note and exits `0`. When the base has no `.axiomlet.yml`, policy comes from `HEAD`.
+
+### Changed
+
+- The `axiomlet-pre-push` pre-commit hook, `integrations/git-hooks/pre-push`, and the husky example run `axiomlet check --pre-push` instead of a working-tree check, which was usually empty at push time. The Git hook script skips branch deletions and pushes that leave out the checked-out commit.
 
 ### Fixed
 

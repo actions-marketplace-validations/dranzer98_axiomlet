@@ -58,7 +58,7 @@ describe("pre-commit hook definitions", () => {
     const staged = hooks.find((hook) => hook.id === "axiomlet");
     const push = hooks.find((hook) => hook.id === "axiomlet-pre-push");
     expect(staged?.entry).toBe("npx --no-install axiomlet check --staged");
-    expect(push?.entry).toBe("npx --no-install axiomlet check");
+    expect(push?.entry).toBe("npx --no-install axiomlet check --pre-push");
     expect(push?.stages).toContain("pre-push");
     for (const hook of [staged, push]) {
       // `language: node` installs this repository as a git dependency, which has no

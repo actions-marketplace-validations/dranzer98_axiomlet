@@ -20,6 +20,8 @@ Commands:
 Options:
   --staged             Check staged changes only (check / architecture / baseline update)
   --base <ref>         Compare against a Git ref (check / architecture / baseline update)
+  --pre-push           Compare against the push base: @{upstream}, else origin/HEAD,
+                       main, or master (offline; for pre-push hooks)
   --policy-ref <ref>   Load .axiomlet.yml from this Git revision
                        (default for --base: the --base ref)
   --config <path>      Load the root policy file from this path
