@@ -1,4 +1,3 @@
-import path from "node:path";
 import {
   analyzePaths,
   defaultAnalyzerRegistry,
@@ -53,30 +52,68 @@ function buildExtensionCandidates(registry: AnalyzerRegistry): string[] {
   return [...candidates].sort((a, b) => a.localeCompare(b));
 }
 
+const JS_TS_EXTENSIONS: ReadonlySet<string> = new Set([".ts", ".tsx", ".js", ".jsx"]);
+
+function extensionOf(filePath: string): string {
+  const name = filePath.slice(filePath.lastIndexOf("/") + 1);
+  const dot = name.lastIndexOf(".");
+  return dot <= 0 ? "" : name.slice(dot).toLowerCase();
+}
+
+/**
+ * Rank a resolution candidate by how close its language is to the importer's:
+ * the importer's own analyzer first, then the JS/TS family for JS/TS importers, then the rest.
+ * A `./db` import from a `.ts` file must not land on a sibling `db.h` or `db.go`.
+ */
+function candidateRank(
+  candidate: string,
+  importerPath: string,
+  registry: AnalyzerRegistry,
+): number {
+  const ext = extensionOf(candidate);
+  const importer = registry.forFile(importerPath);
+  if (importer?.extensions.some((own) => own.toLowerCase() === ext) === true) {
+    return 0;
+  }
+  if (JS_TS_EXTENSIONS.has(extensionOf(importerPath)) && JS_TS_EXTENSIONS.has(ext)) {
+    return 1;
+  }
+  return 2;
+}
+
 async function resolveExistingRelative(
-  repositoryRoot: string,
+  importerPath: string,
   resolvedPath: string,
   registry: AnalyzerRegistry,
   content: FileContentProvider,
 ): Promise<string | undefined> {
-  void path.resolve(repositoryRoot);
   const normalized = resolvedPath.replaceAll("\\", "/");
   const extensions = registry.allExtensions();
   const bases = new Set<string>([normalized, stripKnownExtension(normalized, extensions)]);
   const suffixes = buildExtensionCandidates(registry);
+  const candidates: string[] = [];
   for (const base of bases) {
     for (const suffix of suffixes) {
       const candidate = `${base}${suffix}`.replace(/\/{2,}/g, "/");
-      if (registry.forFile(candidate) === undefined) {
-        continue;
+      if (registry.forFile(candidate) !== undefined && !candidates.includes(candidate)) {
+        candidates.push(candidate);
       }
-      try {
-        if (await content.exists(candidate)) {
-          return candidate;
-        }
-      } catch {
-        // try next candidate
+    }
+  }
+  const ranked = candidates
+    .map((candidate, order) => ({
+      candidate,
+      order,
+      rank: candidateRank(candidate, importerPath, registry),
+    }))
+    .sort((a, b) => a.rank - b.rank || a.order - b.order);
+  for (const { candidate } of ranked) {
+    try {
+      if (await content.exists(candidate)) {
+        return candidate;
       }
+    } catch {
+      // try next candidate
     }
   }
 
@@ -290,7 +327,7 @@ export async function analyzeWithImportClosure(options: {
           continue;
         }
         const existing = await resolveExistingRelative(
-          options.repositoryRoot,
+          file.filePath,
           reference.resolvedPath,
           registry,
           content,
