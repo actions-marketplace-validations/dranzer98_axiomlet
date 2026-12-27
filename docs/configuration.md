@@ -12,13 +12,17 @@ During `check`, analysis bytes still follow the change-set snapshot: working tre
 
 Unstaged edits to `.axiomlet.yml` do not affect `--staged` checks. Dirty working-tree policy also does not affect `--base` checks. If the trusted revision has no `.axiomlet.yml`, `--base` fails closed (exit `2`). Land policy on the target branch first, or pass `--policy-ref HEAD` for a bootstrap PR that introduces Axiomlet.
 
-Scaffold a starter file with:
+Scaffold a starter file tailored to the repository layout with:
 
 ```bash
 axiomlet init
 # overwrite an existing file:
 axiomlet init --force
+# generic starter, no layout scan:
+axiomlet init --no-detect
 ```
+
+Detection rules: [cli.md](./cli.md#axiomlet-init).
 
 ## Schema overview
 

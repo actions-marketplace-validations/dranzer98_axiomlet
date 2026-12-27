@@ -13,8 +13,33 @@ Scaffold a starter `.axiomlet.yml` at the Git repository root (or current workin
 | Option | Description |
 | --- | --- |
 | `--force` | Overwrite an existing `.axiomlet.yml` |
+| `--no-detect` | Write the generic starter without scanning the repository |
 
 Exit `2` if the file already exists and `--force` was not passed.
+
+`init` scans the repository tree and writes a starter tailored to what it finds. The scan is deterministic and offline. It reads directory and file names only, descends at most 8 levels, stops after 20,000 files, and skips symlinks, dot folders, dependency and build folders (`node_modules`, `vendor`, `dist`, `build`, `target`, `coverage`, and similar), and plain names listed in the root `.gitignore`. Example, fixture, docs, and test folders count for test pairing only.
+
+High-confidence signals become active rules. Each rule carries a one-line comment explaining why it is there:
+
+| Signal | Generated rule |
+| --- | --- |
+| Sources under `src/`, `lib/`, `app/`, or `packages/*/src` with tests in `tests/`, `test/`, `__tests__/`, or next to the source (`*.test.*`, `*.spec.*`) | `required-tests` mapping with `mode: exists-and-changed`, one per file extension |
+| Python sources with `test_*.py` or `*_test.py` tests | `required-tests` mapping for the package root that pairs the most files |
+| Go `*_test.go` files next to sources | `required-tests` mapping `**/*.go` to `**/*_test.go` |
+| `*.up.sql` files with matching `*.down.sql` files | `required-migrations` mapping from each up migration to its down migration |
+| `db/migrate/*.rb` with `db/schema.rb` or `db/structure.sql` | `required-migrations` mapping to the schema file |
+| `prisma/schema.prisma` with `prisma/migrations/*/migration.sql` | `required-migrations` mapping from new migrations to the schema |
+| Folders named `generated` or `__generated__` | `protected-paths` at `warning` |
+
+A mapping becomes active only when at least one existing source file already has its test at the mapped path. Colocated tests also match the source glob, so `init` adds a `required-tests` suppression for the test files themselves. Type declarations, Python `__init__.py` files, and generated folders under a mapped source root get the same treatment.
+
+Lower-confidence signals go in as commented YAML with an explanation, ready to review and uncomment:
+
+- Layer folders such as `domain`, `application`, `infra`, `api`, or `ui` under one parent: `architecture-boundaries` with inner layers listed first.
+- Alembic, Django, Prisma schema-to-migration coupling, and other `migrations/` folders: `generated-files` groups that require a migration when schema inputs change.
+- Test files whose paths follow a different layout than the sources: a `required-tests` mapping to adjust.
+
+With only commented suggestions, the file sets `rules: {}`. For an unrecognized layout, `init` writes the generic starter, the same file `--no-detect` writes.
 
 ### `axiomlet check`
 

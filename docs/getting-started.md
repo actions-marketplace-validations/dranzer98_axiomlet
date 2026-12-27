@@ -26,7 +26,7 @@ npx axiomlet init
 npx axiomlet rules
 ```
 
-`init` scaffolds `.axiomlet.yml` on disk and leaves the file untracked. Edit layers, forbidden imports, and companion requirements to match your tree. See [configuration.md](./configuration.md).
+`init` scans the repository layout and writes `.axiomlet.yml` on disk, untracked. Detected test, migration, and generated-code layouts become active rules. Layer folders and other lower-confidence matches go in as commented suggestions to review. For an unrecognized layout, `init` writes a generic starter. Detection rules: [cli.md](./cli.md#axiomlet-init). Options: [configuration.md](./configuration.md).
 
 ## First check
 
@@ -77,7 +77,7 @@ cd axiomlet/examples/pilot-demo
 
 ## Five-minute example
 
-Scaffold a tiny layered layout, write a one-rule policy, introduce a domain-to-infrastructure import, and let Axiomlet fail the staged change set. `init` writes a multi-rule starter; the next command replaces it. Stage `.axiomlet.yml` so `--staged` can load policy from the index.
+Scaffold a tiny layered layout, write a one-rule policy, introduce a domain-to-infrastructure import, and let Axiomlet fail the staged change set. `init` writes a starter for the detected layout; the next command replaces it with a one-rule policy. Stage `.axiomlet.yml` so `--staged` can load policy from the index.
 
 ```bash
 mkdir demo && cd demo

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `axiomlet init` scans the repository layout and writes a starter tailored to it. Detected test layouts (TypeScript and JavaScript `tests/`, `test/`, `__tests__/`, or colocated `*.test.*` / `*.spec.*`; Python `test_*.py` / `*_test.py`; Go `*_test.go`) become `required-tests` mappings with `mode: exists-and-changed`. Up/down SQL pairs, Rails `db/migrate`, and Prisma migrations become `required-migrations` mappings. `generated` folders become `protected-paths` warnings. Layer folders, Alembic, Django, and other migration folders go in as commented suggestions. The scan is offline, bounded, and skips dependency, build, and `.gitignore` folders. For an unrecognized layout, `init` writes the previous generic starter.
+- `axiomlet init --no-detect` writes the generic starter without scanning.
+
 ## [1.0.1] - 2026-12-19
 
 ### Changed

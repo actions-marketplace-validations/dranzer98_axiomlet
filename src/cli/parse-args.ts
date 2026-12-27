@@ -26,6 +26,8 @@ export interface ParsedArgs {
     format: ReportFormat | undefined;
     severity: Severity | undefined;
     force: boolean;
+    /** When true, `init` writes the generic starter without scanning the repository. */
+    noDetect: boolean;
     /**
      * Explicit baseline path from `--baseline` / `--baseline=<path>`.
      * Empty string means "use default / config path".
@@ -115,6 +117,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
     format: undefined as ReportFormat | undefined,
     severity: undefined as Severity | undefined,
     force: false,
+    noDetect: false,
     baselinePath: undefined as string | undefined,
     noBaseline: false,
     updateBaselinePath: undefined as string | undefined,
@@ -146,6 +149,10 @@ export function parseArgs(argv: string[]): ParsedArgs {
     }
     if (arg === "--force") {
       flags.force = true;
+      continue;
+    }
+    if (arg === "--no-detect") {
+      flags.noDetect = true;
       continue;
     }
     if (arg === "--no-baseline") {

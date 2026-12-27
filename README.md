@@ -200,7 +200,7 @@ TypeScript, JavaScript, Python, Go, Java, and C# extract imports from source; Ja
 
 | Command | Description |
 | --- | --- |
-| `axiomlet init` | Scaffold `.axiomlet.yml` |
+| `axiomlet init` | Scaffold `.axiomlet.yml` from the detected test, migration, and layer layout |
 | `axiomlet check` | Evaluate policies against Git changes |
 | `axiomlet check --staged` | Index snapshot only |
 | `axiomlet check --base <ref>` | Diff against a Git ref; policy, in-repo packs, plugins, and baselines come from that trusted ref |
