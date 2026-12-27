@@ -16,18 +16,18 @@ The Marketplace-listed metadata lives at the repository root [`action.yml`](../a
     node-version: 22
 
 # Root / Marketplace pin (PR jobs can omit base; the Action infers it)
-- uses: dranzer98/axiomlet@v1.0.1
+- uses: dranzer98/axiomlet@v1.1.0
   with:
-    version: "1.0.1"
+    version: "1.1.0"
 
 # Path pin (explicit base is still recommended for push jobs)
-- uses: dranzer98/axiomlet/action@v1.0.1
+- uses: dranzer98/axiomlet/action@v1.1.0
   with:
-    version: "1.0.1"
+    version: "1.1.0"
     base: origin/main
 ```
 
-Pin both the action ref (`@v1.0.1` or a commit SHA) and the `version` input so CI stays reproducible.
+Pin both the action ref (`@v1.1.0` or a commit SHA) and the `version` input so CI stays reproducible.
 
 Inputs are passed to bash through environment variables. Extra `args` are parsed with POSIX quoting and are not evaluated as shell source. Unparseable extra `args` fail the check step with exit 2.
 
@@ -44,10 +44,10 @@ Prefer an explicit `base` on non-PR workflows. Do not pass `origin/<default-bran
 ## SARIF upload
 
 ```yaml
-- uses: dranzer98/axiomlet/action@v1.0.1
+- uses: dranzer98/axiomlet/action@v1.1.0
   id: axiomlet
   with:
-    version: "1.0.1"
+    version: "1.1.0"
     base: origin/${{ github.base_ref }}
     sarif-file: axiomlet.sarif
     fail-on-findings: "false"
@@ -68,14 +68,14 @@ Pass `format: annotations` so findings appear as inline PR annotations. For a jo
 ```yaml
 - name: Axiomlet job summary
   if: always()
-  run: npx --yes axiomlet@1.0.1 check --base origin/main --format markdown >> "$GITHUB_STEP_SUMMARY" || true
+  run: npx --yes axiomlet@1.1.0 check --base origin/main --format markdown >> "$GITHUB_STEP_SUMMARY" || true
 ```
 
 Example workflow: [`examples/github-workflows/pr-reports.yml`](../examples/github-workflows/pr-reports.yml). Format details: [docs/reporting.md](../docs/reporting.md).
 
 ## Inputs
 
-See [action.yml](./action.yml) (same as root). Prefer `version` pins from npm. Use `package-spec` to install a tarball built with `npm pack` (a local path or URL), for example to test an unreleased build. Use a tarball rather than a GitHub spec such as `github:dranzer98/axiomlet#v1.0.1`: the compiled `dist/` output ships only in packed builds.
+See [action.yml](./action.yml) (same as root). Prefer `version` pins from npm. Use `package-spec` to install a tarball built with `npm pack` (a local path or URL), for example to test an unreleased build. Use a tarball rather than a GitHub spec such as `github:dranzer98/axiomlet#v1.1.0`: the compiled `dist/` output ships only in packed builds.
 
 ## Marketplace listing
 

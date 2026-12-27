@@ -11,7 +11,7 @@ inputs:
       npm version or dist-tag of the axiomlet package to install (pin a release in CI).
       Ignored when package-spec is set.
     required: false
-    default: "1.0.1"
+    default: "1.1.0"
   package-spec:
     description: >-
       Full npm install spec override, such as a tarball path or URL from

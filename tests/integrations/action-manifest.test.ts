@@ -25,7 +25,7 @@ describe("GitHub Action manifest", () => {
     expect(manifest.branding.icon).toBe("check-square");
     expect(manifest.branding.color).toBe("blue");
     expect(manifest.runs.using).toBe("composite");
-    expect(manifest.inputs["version"]?.default).toBe("1.0.1");
+    expect(manifest.inputs["version"]?.default).toBe("1.1.0");
     expect(manifest.inputs["sarif-file"]).toBeDefined();
     expect(manifest.inputs["fail-on-findings"]?.default).toBe("true");
     expect(manifest.inputs["base"]?.default).toBe("");

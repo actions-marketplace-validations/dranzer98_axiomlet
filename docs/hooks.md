@@ -2,7 +2,7 @@
 
 Axiomlet stays local-first: hooks only invoke the CLI against your repository Git state. No network is required at evaluation time (installing the package still uses your package manager).
 
-Pin a release (`axiomlet@1.0.1`) in CI and local tooling so everyone runs the same checker.
+Pin a release (`axiomlet@1.1.0`) in CI and local tooling so everyone runs the same checker.
 
 ## pre-commit framework
 
@@ -19,7 +19,7 @@ repos:
         language_version: "20.18.0"
         pass_filenames: false
         always_run: true
-        additional_dependencies: ["axiomlet@1.0.1"]
+        additional_dependencies: ["axiomlet@1.1.0"]
 ```
 
 Then:
@@ -46,7 +46,7 @@ repos:
       # - id: axiomlet-pre-push
 ```
 
-Pin `rev` to a release newer than `v1.0.1`, or to a `main` commit whose `.pre-commit-hooks.yaml` uses `language: system`. Then:
+Pin `rev` to `v1.1.0` or later; earlier tags install a hook that cannot find the CLI. The `axiomlet-pre-push` hook also needs Axiomlet 1.1.0 or later installed in the project, for `check --pre-push`. Then:
 
 ```bash
 pre-commit install
@@ -76,7 +76,7 @@ The `pre-push` script runs `axiomlet check --pre-push`. It skips branch deletion
 With husky in a Node repo:
 
 ```bash
-pnpm add -D axiomlet@1.0.1 husky
+pnpm add -D axiomlet@1.1.0 husky
 pnpm exec husky init
 ```
 
