@@ -4,7 +4,7 @@
 #   ln -sf ../../integrations/git-hooks/pre-push .git/hooks/pre-push
 #   # or: cp integrations/git-hooks/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
 #
-# Requires `axiomlet` on PATH (npm i -g axiomlet@1.1.0 or pnpm add -D axiomlet).
+# Requires `axiomlet` on PATH (npm i -g axiomlet@1.1.1 or pnpm add -D axiomlet).
 #
 # `axiomlet check --pre-push` compares HEAD against the branch's upstream, or the
 # default branch (origin/HEAD, main, master) when no upstream is set. It never
@@ -15,7 +15,7 @@ set -euo pipefail
 
 if ! command -v axiomlet >/dev/null 2>&1; then
   echo "axiomlet not found on PATH. Install a pinned release, for example:" >&2
-  echo "  npm install -g axiomlet@1.1.0" >&2
+  echo "  npm install -g axiomlet@1.1.1" >&2
   exit 2
 fi
 

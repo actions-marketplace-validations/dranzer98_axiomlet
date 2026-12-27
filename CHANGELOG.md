@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-26
+
+### Fixed
+
+- The `axiomlet` staged hook in `.pre-commit-hooks.yaml` declares `stages: [pre-commit]`, so it no longer also runs at push time when the pre-push hook type is installed. The `docs/hooks.md` `repo: local` example does the same. The hook now needs pre-commit 3.2.0 or later.
+- Republished so the npm package records its Git commit (`gitHead`). 1.1.0 was published from a Git worktree and has none.
+
 ## [1.1.0] - 2026-12-26
 
 ### Added
@@ -205,7 +212,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Plugin API v1 (local modules only).
 - JSON and SARIF reporters (human is the default CLI format). A GitHub annotations reporter was never shipped.
 
-[Unreleased]: https://github.com/dranzer98/axiomlet/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/dranzer98/axiomlet/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/dranzer98/axiomlet/releases/tag/v1.1.1
 [1.1.0]: https://github.com/dranzer98/axiomlet/releases/tag/v1.1.0
 [1.0.1]: https://github.com/dranzer98/axiomlet/releases/tag/v1.0.1
 [1.0.0]: https://github.com/dranzer98/axiomlet/releases/tag/v1.0.0

@@ -18,6 +18,10 @@
   language: system
   pass_filenames: false
   always_run: true
+  stages:
+    - pre-commit
+  # The `pre-commit` stage name was introduced in pre-commit 3.2.0.
+  minimum_pre_commit_version: "3.2.0"
 
 - id: axiomlet-pre-push
   name: axiomlet check (commits being pushed)

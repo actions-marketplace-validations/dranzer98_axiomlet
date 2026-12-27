@@ -25,7 +25,7 @@ describe("GitHub Action manifest", () => {
     expect(manifest.branding.icon).toBe("check-square");
     expect(manifest.branding.color).toBe("blue");
     expect(manifest.runs.using).toBe("composite");
-    expect(manifest.inputs["version"]?.default).toBe("1.1.0");
+    expect(manifest.inputs["version"]?.default).toBe("1.1.1");
     expect(manifest.inputs["sarif-file"]).toBeDefined();
     expect(manifest.inputs["fail-on-findings"]?.default).toBe("true");
     expect(manifest.inputs["base"]?.default).toBe("");
@@ -59,7 +59,10 @@ describe("pre-commit hook definitions", () => {
     const push = hooks.find((hook) => hook.id === "axiomlet-pre-push");
     expect(staged?.entry).toBe("npx --no-install axiomlet check --staged");
     expect(push?.entry).toBe("npx --no-install axiomlet check --pre-push");
-    expect(push?.stages).toContain("pre-push");
+    // Without explicit stages pre-commit runs a hook at every installed stage, so
+    // the staged check would also run (against an empty index) at push time.
+    expect(staged?.stages).toEqual(["pre-commit"]);
+    expect(push?.stages).toEqual(["pre-push"]);
     for (const hook of [staged, push]) {
       // `language: node` installs this repository as a git dependency, which has no
       // compiled dist/ and therefore no axiomlet bin.
